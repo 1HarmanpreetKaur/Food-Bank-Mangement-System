@@ -46,6 +46,10 @@ final class EmailService {
     }
 
     static void start() {
+        String mode = System.getenv("FOOD_BANK_EMAIL_MODE");
+        if (!"mailpit".equalsIgnoreCase(mode) && !gmailApiMode() && !gmailMode()) {
+            return;
+        }
         var scheduler = Executors.newSingleThreadScheduledExecutor(task -> {
             Thread thread = new Thread(task, "alert-email-delivery");
             thread.setDaemon(true);

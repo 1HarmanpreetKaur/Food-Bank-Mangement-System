@@ -1,8 +1,15 @@
 # Food Bank Management System
 
-INFO 2413 · Team 6 · Option 1
+A Java and MySQL web application for managing food donations, inventory, hamper pickups, and distributions. The app supports four roles: donors, recipients, volunteers, and coordinators.
 
-A Java web application backed by MySQL. Donors can view their donation history, recipients can request and schedule hamper pickups, volunteers can track inventory and manage assigned distributions, and coordinators can manage operations and view reports.
+Built for the INFO 2413 team project at Kwantlen Polytechnic University (Fall 2026). Harmanpreet Kaur implemented the application.
+
+## Features
+
+- **Donation and pickup workflows.** Donors can view donation history, and recipients can request hampers and schedule pickups.
+- **Inventory and distribution.** Volunteers can record donations and waste, track inventory, and update assigned pickups and distributions. Coordinators can manage accounts and assign volunteers.
+- **Automated alerts.** The app flags inventory at risk of expiring and delayed or missed pickups. Users can see alerts in their dashboards. The project also includes a Gmail API integration.
+- **Reporting.** Coordinators can generate donation, distribution, and waste reports from MySQL data. The deployed app can also generate Claude summaries.
 
 ## Live demo on Render
 
@@ -10,43 +17,41 @@ A Java web application backed by MySQL. Donors can view their donation history, 
 
 **First visit:** The first request may take longer while Render starts the app after inactivity. Please wait for the login page to load.
 
-Use the Render site to test actual email delivery and Claude AI report summaries. The deployed app has the integration credentials configured on the server. For this submission, a local clone runs the core workflows, shows in-app alerts, and generates the MySQL report tables. Real inbox delivery and Claude AI summaries are unavailable in the standard local setup.
+Sign in with the demo account provided by the project team. Coordinators and volunteers can see the alerts assigned to their roles. A pending pickup becomes Delayed after 30 minutes and Missed after two hours if it remains unresolved.
 
-| Feature | Render demo | Standard local setup |
+## Alert delivery
+
+Dashboard alerts are enabled in both local and hosted deployments. Users can see expiry-risk alerts and delayed or missed pickup alerts without Gmail credentials.
+
+| Deployment setting | Dashboard alerts | Email delivery |
 |---|---|---|
-| Accounts, donations, inventory, pickups, and distributions | Available | Available after MySQL setup |
-| In-app alerts and report tables | Available | Available |
-| Alert delivery to a real inbox | Available for accounts with real email addresses | Unavailable |
-| Claude AI summary when generating a report | Available | Unavailable |
+| `FOOD_BANK_EMAIL_MODE` unset or set to `off` | On | Off |
+| `FOOD_BANK_EMAIL_MODE=mailpit` | On | Captured by local Mailpit |
 
-Use the current Render login details provided by Team 6. The demo accounts in the local setup below are database seed accounts. For any Render account whose email was changed for alert testing, sign in with its updated email and existing password.
+The hosted demo uses dashboard alerts. Sign in as a coordinator or volunteer to view alerts for your role. To see the generated email messages, run the app locally with Mailpit.
 
-### Test email alerts on Render
+### Test email locally with Mailpit
 
-1. Sign in as a coordinator. From the dashboard, open **Manage user accounts** and select **Edit** beside the coordinator test account.
-2. Replace its demo email with a real email address you can access and save. The email is also the login ID. Use the new email with the same password at the next sign-in. Gmail skips the seeded test addresses. For an expiry alert test, also update the email of the volunteer you will assign.
-3. Trigger a fresh alert using one of the workflows below. Check **View alerts** in the app, then check the receiving inbox and Spam folder. Coordinate changes to shared demo accounts with Team 6.
-4. After testing, please go back to **Manage user accounts → Edit** and restore the coordinator account’s original demo email (for example, `coordinator1@test.com`). Save the change so the next tester can sign in with the demo email and existing password.
+1. Start `mailpit.exe` in a separate PowerShell window. Leave it running.
+2. In the terminal you use to start Java, set `$env:FOOD_BANK_EMAIL_MODE = "mailpit"` and `$env:FOOD_BANK_SEPARATE_MAILBOXES = "0"`. Start or restart Java.
+3. Trigger a new test alert. Check the app dashboard and the [Mailpit inbox](http://localhost:8025/). For separate role inboxes, use the included `Start-MailpitInboxes.ps1` launcher and set `FOOD_BANK_SEPARATE_MAILBOXES=1`.
 
-| Alert | How to trigger it | Who receives the email |
-|---|---|---|
-| Delayed or missed pickup | Schedule a future pickup as an approved recipient. As coordinator, assign an available volunteer and link the pickup to the shift. As that volunteer, open **Manage pickups and distributions** and mark the pickup **Delayed** or **Missed**. | Coordinators with real email addresses on their accounts |
-| Inventory expiry risk | As a volunteer, record a fresh donation with a near-term expiry date. As coordinator, assign a volunteer to an upcoming distribution pickup or a shift flagged for expiry alerts on or before the expiry date. Use stock expected to remain at expiry and allow up to five minutes for the analyzer to run. | Coordinators and volunteers assigned to relevant upcoming distributions, using the real email addresses on their accounts |
+Mailpit captures messages locally. When it starts, the email worker can pick up previously undelivered alerts.
 
-### Test the Claude AI summary on Render
+## Report summaries
 
-Sign in as a coordinator and open **View reports**. Select **Donation & Distribution Summary** or **Inventory Waste Summary**, choose a year and month or **Full year**, then click **Generate report**. Use a period with data. The page displays the report table and its Claude summary. The setup below generates the tables locally from MySQL.
+Sign in as a coordinator and open **View reports**. Choose **Donation & Distribution Summary** or **Inventory Waste Summary**, select a period with data, and click **Generate report**. The app builds the report from MySQL data. Claude summaries are available when the deployment has valid Claude API credentials.
 
 ## 1. Get the project
 
-These steps are for Windows. Install **Git**, **JDK 17 or later**, **MySQL Server 8.x**, and **MySQL Workbench**. VS Code is optional. The MySQL driver is already in `lib/`. Java serves the complete web app. No Node.js or npm is needed.
+These steps are for Windows. Install **Git**, **JDK 21**, **MySQL Server 8.x**, and **MySQL Workbench**. VS Code is optional. The MySQL driver is already in `lib/`. Java serves the complete web app. No Node.js or npm is needed.
 
-In PowerShell, run `git --version`, `java -version`, and `javac -version`. If a command is missing after installation, reopen PowerShell and check that the relevant program is on your Windows PATH. The commands below check out the reviewed project branch.
+In PowerShell, run `git --version`, `java -version`, and `javac -version`. If a command is missing after installation, reopen PowerShell and check that the relevant program is on your Windows PATH.
 
 Open the folder containing `Login.java` in VS Code. If you need a fresh copy, clone the [team repository](https://github.com/1HarmanpreetKaur/Food-Bank-Mangement-System).
 
 ```powershell
-git clone --branch team-setup-and-claude-reports https://github.com/1HarmanpreetKaur/Food-Bank-Mangement-System.git Food-Bank
+git clone https://github.com/1HarmanpreetKaur/Food-Bank-Mangement-System.git Food-Bank
 cd Food-Bank
 ```
 
@@ -66,8 +71,6 @@ For a fresh setup, open each script with **File → Open SQL Script**, then exec
 | 4 | `pickup_alert_email.sql` | Adds email delivery tracking. |
 | 5 | `workflow_history.sql` | Adds per-date waste entries, pickup outcome history, shift alert settings, and dismissed alerts. |
 
-`reports.sql` is an empty placeholder. Report queries are in `ReportPage.java`.
-
 For an existing setup, stop the app and apply any missing setup scripts in order. The new workflow script backfills the waste and pickup history still available in the database. If an older pickup was marked Fulfilled without a distribution, open its assigned pickup and record the actual items if they were handed out. Otherwise correct the pickup status based on what happened. The first visit to an inventory page creates and seeds `inventory_categories`. The application’s MySQL account needs `CREATE` permission for that setup and read and write access to the project tables.
 
 ## 3. Start the app
@@ -80,7 +83,7 @@ In PowerShell, run the following from the project folder. Replace `root` if you 
 $db = Get-Credential -UserName root -Message "Enter your local MySQL password"
 $env:FOOD_BANK_DB_USER = $db.UserName
 $env:FOOD_BANK_DB_PASSWORD = $db.GetNetworkCredential().Password
-$env:FOOD_BANK_EMAIL_MODE = "gmail"
+$env:FOOD_BANK_EMAIL_MODE = "off"
 
 $buildDir = Join-Path $env:TEMP ("food-bank-java-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $buildDir | Out-Null
@@ -140,5 +143,4 @@ The API returns JSON, including `401` when signed out, `404` for an unknown endp
 | A database table is missing | Check the Workbench output and apply the missing script from Step 2 in order. |
 | Port 8080 already in use | Stop the earlier copy of the Java app before restarting. |
 | Page loads without styles | Start Java from the folder containing `frontend/` and verify that `frontend/styles.css` exists. |
-| Gmail alert remains queued | Run the test on Render. Verify the test account has a real email address, trigger a fresh alert, and check Inbox and Spam. |
 | The report appears without a Claude summary | Generate the report on Render and select a period that has data. |
